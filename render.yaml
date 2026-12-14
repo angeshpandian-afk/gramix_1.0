@@ -1,6 +1,7 @@
 services:
   - type: web
     name: grammix-api
+    plan: free
     runtime: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt
@@ -17,6 +18,7 @@ services:
 
   - type: web
     name: grammix-web
+    plan: free
     runtime: node
     rootDir: frontend
     buildCommand: npm install && npm run build
