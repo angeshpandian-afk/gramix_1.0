@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: grammix-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:///./grammix.db
+      - key: CORS_ORIGINS
+        value: https://grammix-web.onrender.com
+      - key: OPENAI_API_KEY
+        sync: false
+
+  - type: web
+    name: grammix-web
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start -- -p $PORT
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://grammix-api.onrender.com

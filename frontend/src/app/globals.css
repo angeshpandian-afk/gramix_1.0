@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-scale: 1;
+}
+
+html.text-small {
+  font-size: 14px;
+}
+
+html.text-medium {
+  font-size: 16px;
+}
+
+html.text-large {
+  font-size: 18px;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
+}
+
+html.dark body {
+  @apply bg-slate-950 text-slate-100;
+}
+
+/* Accessible visible focus indicator */
+:focus-visible {
+  outline: 3px solid #0ea5e9;
+  outline-offset: 2px;
+}
+
+/* Optional WCAG Cursor Highlight ring */
+.cursor-highlight-ring {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  border: 2.5px solid var(--cursor-hl-color, #facc15);
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.22);
+  transition: transform 0.04s linear;
+}
