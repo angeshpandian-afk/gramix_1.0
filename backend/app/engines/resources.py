@@ -38,8 +38,8 @@ def recommend_available_resources(
                 "status": "Available Now",
                 "matched_inputs": matched + ([f"Age {age}"] if age is not None else []),
                 "description": "Enables Direct Benefit Transfer (DBT) scholarship verification, TNPDS smart card services, and e-Sevai certificates.",
-                "official_url": "https://ssp.tn.gov.in/",
-                "secondary_url": "https://www.tnesevai.tn.gov.in/",
+                "official_url": "https://www.tnesevai.tn.gov.in/",
+                "secondary_url": "https://www.myscheme.gov.in/",
             }
         )
 
@@ -52,8 +52,8 @@ def recommend_available_resources(
                 "status": "Available Now",
                 "matched_inputs": matched,
                 "description": "Your selected Community / Income certificate supports Post-Matric scholarships and tuition concessions on TNSSP & NSP.",
-                "official_url": "https://bcmbcmw.tn.gov.in/welfschemes.htm",
-                "secondary_url": "https://scholarships.gov.in/",
+                "official_url": "https://scholarships.gov.in/",
+                "secondary_url": "https://www.myscheme.gov.in/",
             }
         )
 
@@ -81,7 +81,7 @@ def recommend_available_resources(
                 "matched_inputs": matched,
                 "description": "Access drip/sprinkler irrigation subsidies, crop insurance, farmer social security, and PM-KISAN income support.",
                 "official_url": "https://www.tnagrisnet.tn.gov.in/",
-                "secondary_url": "https://pmkisan.gov.in/",
+                "secondary_url": "https://www.myscheme.gov.in/",
             }
         )
 
@@ -119,8 +119,8 @@ def recommend_available_resources(
                 "status": "Available Now" if (age is None or age >= 18) else "Adult Threshold (18+)",
                 "matched_inputs": ["Voter ID"] + ([f"Age {age}"] if age is not None else []),
                 "description": "Register for Tamil Nadu state employment exchange renewals, skill training, and public/private job drives.",
-                "official_url": "https://tnvelaivaaippu.gov.in/",
-                "secondary_url": "https://www.ncs.gov.in/",
+                "official_url": "https://www.ncs.gov.in/",
+                "secondary_url": "https://www.tn.gov.in/",
             }
         )
 
@@ -132,7 +132,7 @@ def recommend_available_resources(
                 "status": "Available Now",
                 "matched_inputs": ["PAN Card"],
                 "description": "Supports bank education loans, formal payroll/EPFO onboarding, and Udyam MSME registration.",
-                "official_url": "https://www.vidyalakshmi.co.in/",
+                "official_url": "https://pmvidyalaxmi.co.in/",
                 "secondary_url": "https://udyamregistration.gov.in/",
             }
         )
@@ -146,8 +146,8 @@ def recommend_available_resources(
                     "status": "Available Now",
                     "matched_inputs": [f"Age {age}", education.education_level if education and education.education_level else "Youth Profile"],
                     "description": "Industry upskilling, TNEA/TNGASA college admissions, and Tamil Pudhalvan / Pudhumai Penn scholarships.",
-                    "official_url": "https://www.naanmudhalvan.tn.gov.in/",
-                    "secondary_url": "https://ssp.tn.gov.in/",
+                    "official_url": "https://www.tn.gov.in/",
+                    "secondary_url": "https://tndce.tn.gov.in/Home/scholarship_cms",
                 }
             )
         elif age <= 45:
@@ -158,7 +158,7 @@ def recommend_available_resources(
                     "status": "Available Now",
                     "matched_inputs": [f"Age {age}"],
                     "description": "State employment drives, entrepreneurship credit, and upskilling across Tamil Nadu.",
-                    "official_url": "https://www.tnskill.tn.gov.in/",
+                    "official_url": "https://www.tn.gov.in/",
                     "secondary_url": "https://www.ncs.gov.in/",
                 }
             )

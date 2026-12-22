@@ -21,15 +21,14 @@ from app.models import AuditLog, LivePortalUpdate, Scheme
 CURRENT_ACADEMIC_YEAR = "2026-2027"
 
 OFFICIAL_PORTALS: List[Dict[str, str]] = [
-    {"name": "TNSSP (Tamil Nadu State Scholarship Portal)", "url": "https://ssp.tn.gov.in/"},
+    {"name": "Government of Tamil Nadu Portal", "url": "https://www.tn.gov.in/"},
     {"name": "National Scholarship Portal (NSP)", "url": "https://scholarships.gov.in/"},
     {"name": "NSP All Scholarships", "url": "https://scholarships.gov.in/All-Scholarships"},
-    {"name": "TN BC, MBC & DNC Welfare", "url": "https://bcmbcmw.tn.gov.in/welfschemes.htm"},
+    {"name": "MyScheme (GoI & State Schemes)", "url": "https://www.myscheme.gov.in/"},
     {"name": "TN Adi Dravidar & Tribal Welfare", "url": "https://tntribalwelfare.tn.gov.in/"},
     {"name": "TN Directorate of Collegiate Education", "url": "https://tndce.tn.gov.in/Home/scholarship_cms"},
     {"name": "Tamil Nadu e-Sevai", "url": "https://www.tnesevai.tn.gov.in/"},
     {"name": "TN Agrisnet", "url": "https://www.tnagrisnet.tn.gov.in/"},
-    {"name": "PM-KISAN", "url": "https://pmkisan.gov.in/"},
 ]
 
 RELEVANT_KEYWORDS = (
@@ -220,6 +219,12 @@ def run_scholarship_auto_sync(
             s.academic_year = CURRENT_ACADEMIC_YEAR
 
         # Ensure citizens always see verified official portal cards even if cloud IPs are geo-filtered
+        # Also replace any legacy SSL-broken links on existing DB rows
+        legacy_broken = ("ssp.tn.gov.in", "bcmbcmw.tn.gov.in", "pmkisan.gov.in")
+        for row in db.query(LivePortalUpdate).all():
+            if any(b in (row.link_url or "") for b in legacy_broken):
+                row.link_url = "https://www.tn.gov.in/"
+                row.portal_url = "https://www.tn.gov.in/"
         if db.query(LivePortalUpdate).count() == 0:
             for p in OFFICIAL_PORTALS[:6]:
                 db.add(

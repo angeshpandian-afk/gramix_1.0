@@ -18,7 +18,7 @@ import {
   Sprout,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveWorkingPortalUrl } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
 const Grammix3DHero = dynamic(() => import("@/components/Grammix3DHero"), {
@@ -310,7 +310,7 @@ export default function OverviewPage() {
               </div>
             ) : (
               <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-600">
-                Sign in and complete Age + Aadhaar, PAN, Voter ID, and Smart Card in{" "}
+                Sign in and enter your Date of Birth or tick your available documents in{" "}
                 <Link href="/profile" className="font-bold text-blue-700 underline">
                   Profile
                 </Link>{" "}
@@ -347,9 +347,9 @@ export default function OverviewPage() {
                     {s.benefit_amount} • Verified {s.last_verified_date}
                   </p>
                   <a
-                    href={s.official_application_url}
+                    href={resolveWorkingPortalUrl(s.official_application_url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline dark:text-cyan-400"
                   >
                     <span>Official Portal</span>

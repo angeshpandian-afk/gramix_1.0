@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, FileCheck2, ShieldAlert, Sprout } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveWorkingPortalUrl } from "@/lib/api";
 
 export default function AgriculturePage() {
   const { token } = useApp();
@@ -96,9 +96,9 @@ export default function AgriculturePage() {
               ))}
             </div>
             <a
-              href={s.official_application_url}
+              href={resolveWorkingPortalUrl(s.official_application_url)}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
             >
               Apply on Official Portal <ExternalLink className="h-3.5 w-3.5" />

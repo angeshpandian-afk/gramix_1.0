@@ -10,9 +10,30 @@ import {
   Radio,
   RefreshCw,
   Search,
+  X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveWorkingPortalUrl } from "@/lib/api";
+
+function getWorkingPortalLink(url: string, scope?: string, category?: string): { primary: string; label: string; hasLegacyCertIssue: boolean } {
+  const resolved = resolveWorkingPortalUrl(url);
+  const hasLegacyCertIssue = Boolean(url && resolved !== url);
+  if (hasLegacyCertIssue) {
+    return {
+      primary: resolved,
+      label: "Open Working Official Portal",
+      hasLegacyCertIssue: true,
+    };
+  }
+  if (category === "Agriculture") {
+    return { primary: url || "https://www.tnagrisnet.tn.gov.in/", label: "Official Application Link", hasLegacyCertIssue: false };
+  }
+  return {
+    primary: url || (scope === "central_government" ? "https://scholarships.gov.in/" : "https://www.tnesevai.tn.gov.in/"),
+    label: "Official Application Link",
+    hasLegacyCertIssue: false,
+  };
+}
 
 export default function SchemesPage() {
   const { token, user } = useApp();
@@ -34,6 +55,7 @@ export default function SchemesPage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
+  const [selectedScheme, setSelectedScheme] = useState<any>(null);
 
   const fetchSchemes = () => {
     setLoading(true);
@@ -103,25 +125,40 @@ export default function SchemesPage() {
               {syncing ? "Fetching Live Updates..." : "Sync Live Updates Now"}
             </button>
             <a
-              href="https://ssp.tn.gov.in/"
+              href="https://www.tn.gov.in/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800 hover:bg-blue-100"
             >
-              TNSSP Portal <ExternalLink className="h-3.5 w-3.5" />
+              TN Govt Portal <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="https://tndce.tn.gov.in/Home/scholarship_cms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800 hover:bg-blue-100"
+            >
+              TNDCE Scholarships <ExternalLink className="h-3.5 w-3.5" />
             </a>
             <a
               href="https://scholarships.gov.in/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800 hover:bg-blue-100"
             >
               NSP Portal <ExternalLink className="h-3.5 w-3.5" />
             </a>
+            <a
+              href="https://www.myscheme.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800 hover:bg-blue-100"
+            >
+              MyScheme <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
 
-        {/* Auto-sync status bar */}
         {data.sync_status && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
             <span>
@@ -134,7 +171,6 @@ export default function SchemesPage() {
           </div>
         )}
 
-        {/* Separate State vs Central Tabs + Category Filter */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
             {[
@@ -196,7 +232,6 @@ export default function SchemesPage() {
         </div>
       </div>
 
-      {/* Live Official Portal Updates extracted automatically */}
       {data.live_updates && data.live_updates.length > 0 && (
         <section className="rounded-2xl border border-cyan-200 bg-cyan-50/50 p-5 shadow-sm dark:border-cyan-900 dark:bg-cyan-950/20">
           <div className="flex items-center gap-2 text-cyan-900 dark:text-cyan-300">
@@ -209,13 +244,13 @@ export default function SchemesPage() {
                 key={u.id}
                 href={u.link_url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="rounded-xl border border-cyan-200 bg-white p-3 text-xs transition hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900"
               >
                 <span className="text-[10px] font-bold text-blue-700 dark:text-cyan-400">{u.portal_name}</span>
                 <p className="mt-1 font-semibold text-slate-900 dark:text-white line-clamp-2">{u.headline}</p>
                 <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-blue-700">
-                  Open Notice <ExternalLink className="h-3 w-3" />
+                  Open Official Portal <ExternalLink className="h-3 w-3" />
                 </span>
               </a>
             ))}
@@ -233,106 +268,175 @@ export default function SchemesPage() {
         <p className="text-sm text-slate-500">Evaluating eligibility rules...</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {data.items.map((s) => (
-            <article
-              key={s.id}
-              className={`rounded-2xl border p-5 shadow-sm transition ${
-                s.category === "Agriculture"
-                  ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/20"
-                  : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-              }`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded-md bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800">
-                    {s.scheme_scope === "tamil_nadu_state" ? "TN State" : "Central Govt"}
-                  </span>
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                      s.category === "Agriculture" ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {s.category}
-                  </span>
-                  {s.academic_year && (
-                    <span className="rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-bold text-cyan-800">
-                      {s.academic_year}
+          {data.items.map((s) => {
+            const safeLink = getWorkingPortalLink(s.official_application_url, s.scheme_scope, s.category);
+            return (
+              <article
+                key={s.id}
+                className={`rounded-2xl border p-5 shadow-sm transition ${
+                  s.category === "Agriculture"
+                    ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/20"
+                    : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="rounded-md bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800">
+                      {s.scheme_scope === "tamil_nadu_state" ? "TN State" : "Central Govt"}
                     </span>
-                  )}
-                </div>
-                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${badgeClass(s.eligibility_status)}`}>
-                  {s.eligibility_status} • {s.match_score}%
-                </span>
-              </div>
-
-              <h2 className="mt-3 text-base font-extrabold text-blue-950 dark:text-blue-200">{s.name}</h2>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{s.description}</p>
-
-              <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs space-y-1 dark:bg-slate-800/80">
-                <p>
-                  <strong>Benefit:</strong> {s.benefit_amount}
-                </p>
-                <p>
-                  <strong>Department:</strong> {s.source_department}
-                </p>
-                <p>
-                  <strong>Deadline / Schedule:</strong> {s.deadline || "Check official portal"} •{" "}
-                  <span className="text-slate-500">Auto-Verified: {s.last_verified_date}</span>
-                </p>
-              </div>
-
-              <div className="mt-3 space-y-1.5 text-xs">
-                {s.reasons?.map((r: string, i: number) => (
-                  <p key={i} className="flex items-start gap-1.5 text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                    <span>{r}</span>
-                  </p>
-                ))}
-                {s.hard_fail_reasons?.map((r: string, i: number) => (
-                  <p key={i} className="flex items-start gap-1.5 text-red-700 dark:text-red-300">
-                    <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                    <span>{r}</span>
-                  </p>
-                ))}
-                {s.verification_needed?.slice(0, 2).map((v: string, i: number) => (
-                  <p key={i} className="flex items-start gap-1.5 text-amber-800 dark:text-amber-300">
-                    <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                    <span>{v}</span>
-                  </p>
-                ))}
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {s.required_documents?.map((doc: string) => (
-                  <span
-                    key={doc}
-                    className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    {doc}
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                        s.category === "Agriculture" ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {s.category}
+                    </span>
+                    {s.academic_year && (
+                      <span className="rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-bold text-cyan-800">
+                        {s.academic_year}
+                      </span>
+                    )}
+                  </div>
+                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${badgeClass(s.eligibility_status)}`}>
+                    {s.eligibility_status} • {s.match_score}%
                   </span>
-                ))}
-              </div>
+                </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a
-                  href={s.official_application_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
-                >
-                  Official Application Link <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={s.official_source_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300"
-                >
-                  Source Portal <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                <h2 className="mt-3 text-base font-extrabold text-blue-950 dark:text-blue-200">{s.name}</h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{s.description}</p>
+
+                <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs space-y-1 dark:bg-slate-800/80">
+                  <p>
+                    <strong>Benefit:</strong> {s.benefit_amount}
+                  </p>
+                  <p>
+                    <strong>Department:</strong> {s.source_department}
+                  </p>
+                  <p>
+                    <strong>Deadline / Schedule:</strong> {s.deadline || "Check official portal"} •{" "}
+                    <span className="text-slate-500">Auto-Verified: {s.last_verified_date}</span>
+                  </p>
+                </div>
+
+                <div className="mt-3 space-y-1.5 text-xs">
+                  {s.reasons?.map((r: string, i: number) => (
+                    <p key={i} className="flex items-start gap-1.5 text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      <span>{r}</span>
+                    </p>
+                  ))}
+                  {s.hard_fail_reasons?.map((r: string, i: number) => (
+                    <p key={i} className="flex items-start gap-1.5 text-red-700 dark:text-red-300">
+                      <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      <span>{r}</span>
+                    </p>
+                  ))}
+                  {s.verification_needed?.slice(0, 2).map((v: string, i: number) => (
+                    <p key={i} className="flex items-start gap-1.5 text-amber-800 dark:text-amber-300">
+                      <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      <span>{v}</span>
+                    </p>
+                  ))}
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {s.required_documents?.map((doc: string) => (
+                    <span
+                      key={doc}
+                      className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      {doc}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedScheme(s)}
+                    className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                  >
+                    Application Guide
+                  </button>
+                  <a
+                    href={safeLink.primary}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                  >
+                    {safeLink.label} <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href="https://www.tnesevai.tn.gov.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300"
+                  >
+                    TN e-Sevai <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+                {safeLink.hasLegacyCertIssue && (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Direct legacy URL ({s.official_application_url}) may show a government SSL certificate warning in some browsers; use the verified working link above or{" "}
+                    <a href={s.official_application_url} target="_blank" rel="noopener noreferrer" className="underline">
+                      open direct URL
+                    </a>
+                    .
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* In-app Application Guide Modal */}
+      {selectedScheme && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="max-w-xl w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4 dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-blue-700">{selectedScheme.source_department}</span>
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">{selectedScheme.name}</h3>
               </div>
-            </article>
-          ))}
+              <button
+                onClick={() => setSelectedScheme(null)}
+                aria-label="Close application guide"
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{selectedScheme.description}</p>
+            <div className="rounded-xl bg-slate-50 p-3.5 text-xs space-y-1.5 dark:bg-slate-800">
+              <p><strong>Benefit:</strong> {selectedScheme.benefit_amount}</p>
+              <p><strong>How to Apply:</strong> {selectedScheme.application_process}</p>
+              <p><strong>Required Documents:</strong> {(selectedScheme.required_documents || []).join(", ")}</p>
+              <p><strong>Academic Year:</strong> {selectedScheme.academic_year} • Verified: {selectedScheme.last_verified_date}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={getWorkingPortalLink(selectedScheme.official_application_url, selectedScheme.scheme_scope, selectedScheme.category).primary}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700"
+              >
+                Open Working Official Portal <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="https://www.myscheme.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-blue-300 px-4 py-2 text-xs font-semibold text-blue-800"
+              >
+                Search on MyScheme.gov.in <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </div>

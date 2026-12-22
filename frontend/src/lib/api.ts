@@ -1,3 +1,17 @@
+export function resolveWorkingPortalUrl(url?: string | null): string {
+  const raw = (url || "").trim();
+  const low = raw.toLowerCase();
+  if (!raw) return "https://www.myscheme.gov.in/";
+  if (low.includes("ssp.tn.gov.in")) return "https://tndce.tn.gov.in/Home/scholarship_cms";
+  if (low.includes("bcmbcmw.tn.gov.in")) return "https://www.tn.gov.in/";
+  if (low.includes("pmkisan.gov.in")) return "https://www.myscheme.gov.in/";
+  if (low.includes("vidyalakshmi.co.in")) return "https://pmvidyalaxmi.co.in/";
+  if (low.includes("naanmudhalvan.tn.gov.in") || low.includes("tnvelaivaaippu.gov.in")) {
+    return "https://www.tn.gov.in/";
+  }
+  return raw;
+}
+
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
 async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number): Promise<Response> {
