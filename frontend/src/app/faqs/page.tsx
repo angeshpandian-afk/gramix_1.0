@@ -19,14 +19,16 @@ export default function FaqsPage() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [faqs, setFaqs] = useState<any[]>([]);
+  const [error, setError] = useState("");
 
   const loadFaqs = () => {
+    setError("");
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
     if (search.trim()) params.set("search", search.trim());
     apiFetch<{ items: any[] }>(`/api/faqs?${params.toString()}`)
       .then((res) => setFaqs(res.items))
-      .catch(() => {});
+      .catch((err: any) => setError(err?.message || "Unable to fetch FAQs."));
   };
 
   useEffect(() => {
@@ -75,6 +77,12 @@ export default function FaqsPage() {
           </button>
         </form>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="space-y-3">
         {faqs.map((f) => (

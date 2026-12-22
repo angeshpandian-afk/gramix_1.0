@@ -12,7 +12,7 @@ services:
       - key: DATABASE_URL
         value: sqlite:///./grammix.db
       - key: CORS_ORIGINS
-        value: https://grammix-web.onrender.com
+        value: https://gramix-1-0.vercel.app,https://grammix-web.onrender.com,http://localhost:3000
       - key: OPENAI_API_KEY
         sync: false
 
@@ -25,4 +25,6 @@ services:
     startCommand: npm start -- -p $PORT
     envVars:
       - key: NEXT_PUBLIC_API_URL
+        value: https://grammix-api.onrender.com
+      - key: BACKEND_INTERNAL_URL
         value: https://grammix-api.onrender.com

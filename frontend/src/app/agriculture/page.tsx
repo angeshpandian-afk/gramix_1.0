@@ -9,11 +9,13 @@ import { apiFetch } from "@/lib/api";
 export default function AgriculturePage() {
   const { token } = useApp();
   const [schemes, setSchemes] = useState<any[]>([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    setError("");
     apiFetch<{ items: any[] }>("/api/schemes?category=Agriculture", {}, token)
       .then((res) => setSchemes(res.items))
-      .catch(() => {});
+      .catch((err: any) => setError(err?.message || "Unable to fetch agriculture schemes."));
   }, [token]);
 
   return (
@@ -58,6 +60,12 @@ export default function AgriculturePage() {
           GRAMMIX matches agriculture welfare schemes using your Age and ticked documents (such as Farmer Document, Farmer Card, Aadhaar, or Nalavariyam Card). Always verify land records and e-KYC on official portals.
         </p>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         {schemes.map((s) => (

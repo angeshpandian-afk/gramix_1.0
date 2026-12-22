@@ -33,15 +33,18 @@ export default function SchemesPage() {
   });
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [error, setError] = useState("");
 
   const fetchSchemes = () => {
     setLoading(true);
+    setError("");
     const params = new URLSearchParams();
     if (scope !== "all") params.set("scope", scope);
     if (category !== "all") params.set("category", category);
     if (search.trim()) params.set("search", search.trim());
     apiFetch(`/api/schemes?${params.toString()}`, {}, token)
       .then((res) => setData(res))
+      .catch((err: any) => setError(err?.message || "Unable to load schemes from backend API."))
       .finally(() => setLoading(false));
   };
 
@@ -218,6 +221,12 @@ export default function SchemesPage() {
             ))}
           </div>
         </section>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+          {error}
+        </div>
       )}
 
       {loading ? (

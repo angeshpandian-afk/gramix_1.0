@@ -1,5 +1,14 @@
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function apiFetch<T = any>(
   path: string,
@@ -14,10 +23,38 @@ export async function apiFetch<T = any>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const targetUrl = `${API_BASE}${normalizedPath}`;
+  const reqOpts: RequestInit = { ...options, headers };
+
+  let res: Response | null = null;
+  let lastErr: unknown = null;
+
+  // Retry once automatically to handle Render free-tier cold starts (wake-up)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetchWithTimeout(targetUrl, reqOpts, 45000);
+      if (res.status >= 502 && res.status <= 504 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+    }
+  }
+
+  if (!res) {
+    throw new Error(
+      lastErr instanceof Error
+        ? `Unable to reach backend API (${lastErr.message}). If using Render free tier, wait 30s and refresh.`
+        : "Unable to reach backend API."
+    );
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

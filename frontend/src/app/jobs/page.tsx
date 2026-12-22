@@ -24,8 +24,11 @@ export default function JobsPage() {
     if (q.trim()) params.set("q", q.trim());
     if (skills.trim()) params.set("skills", skills.trim());
     apiFetch<{ items: any[]; notice: string }>(`/api/jobs?${params.toString()}`, {}, token)
-      .then((res) => setJobsData(res))
-      .catch(() => {});
+      .then((res) => {
+        setMessage("");
+        setJobsData(res);
+      })
+      .catch((err: any) => setMessage(err?.message || "Unable to fetch jobs right now."));
   };
 
   useEffect(() => {

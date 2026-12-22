@@ -41,21 +41,23 @@ export default function OverviewPage() {
   const [syncStatus, setSyncStatus] = useState<any>(null);
   const [jobs, setJobs] = useState<any[]>([]);
   const [resourcesData, setResourcesData] = useState<any>(null);
+  const [apiError, setApiError] = useState<string>("");
+  const [loadingData, setLoadingData] = useState<boolean>(true);
   const [agePreview, setAgePreview] = useState<"auto" | "under25" | "26to45" | "over45">("auto");
 
   useEffect(() => {
-    apiFetch<{ items: any[]; sync_status?: any }>("/api/schemes", {}, token)
-      .then((res) => {
+    setLoadingData(true);
+    setApiError("");
+    Promise.all([
+      apiFetch<{ items: any[]; sync_status?: any }>("/api/schemes", {}, token).then((res) => {
         setSchemes(res.items.slice(0, 3));
         setSyncStatus(res.sync_status);
-      })
-      .catch(() => {});
-    apiFetch<{ items: any[] }>("/api/jobs", {}, token)
-      .then((res) => setJobs(res.items.slice(0, 3)))
-      .catch(() => {});
-    apiFetch("/api/resources/recommended", {}, token)
-      .then((res) => setResourcesData(res))
-      .catch(() => {});
+      }),
+      apiFetch<{ items: any[] }>("/api/jobs", {}, token).then((res) => setJobs(res.items.slice(0, 3))),
+      apiFetch("/api/resources/recommended", {}, token).then((res) => setResourcesData(res)),
+    ])
+      .catch((err: any) => setApiError(err?.message || "Unable to connect to backend API."))
+      .finally(() => setLoadingData(false));
   }, [token]);
 
   const activeRoute = (() => {
@@ -155,6 +157,17 @@ export default function OverviewPage() {
               </button>
             </form>
           </div>
+
+          {loadingData && (
+            <p className="mt-4 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800">
+              Loading live GRAMMIX data (waking cloud API if idle)...
+            </p>
+          )}
+          {apiError && (
+            <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700">
+              {apiError}
+            </p>
+          )}
 
           {/* Age-based default dashboard focus card */}
           <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">

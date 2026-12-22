@@ -219,6 +219,20 @@ def run_scholarship_auto_sync(
             s.last_verified_date = today_str
             s.academic_year = CURRENT_ACADEMIC_YEAR
 
+        # Ensure citizens always see verified official portal cards even if cloud IPs are geo-filtered
+        if db.query(LivePortalUpdate).count() == 0:
+            for p in OFFICIAL_PORTALS[:6]:
+                db.add(
+                    LivePortalUpdate(
+                        portal_name=p["name"],
+                        portal_url=p["url"],
+                        headline=f"Official {CURRENT_ACADEMIC_YEAR} Portal Reference — Check live circulars & dates",
+                        link_url=p["url"],
+                        academic_year=CURRENT_ACADEMIC_YEAR,
+                    )
+                )
+            db.flush()
+
         total_live_updates = db.query(LivePortalUpdate).count()
         db.add(
             AuditLog(
